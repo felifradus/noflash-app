@@ -54,6 +54,22 @@ def main() -> None:
         "speech_recognition",
         "--collect-data",
         "speech_recognition",
+        # Excluir librerías pesadas no usadas para bajar el .exe de ~92 MB a ~35-40 MB
+        "--exclude-module", "numpy",
+        "--exclude-module", "pandas",
+        "--exclude-module", "matplotlib",
+        "--exclude-module", "scipy",
+        "--exclude-module", "PIL",
+        "--exclude-module", "tkinter",
+        "--exclude-module", "pytest",
+        "--exclude-module", "IPython",
+        "--exclude-module", "cv2",
+        "--exclude-module", "torch",
+        "--exclude-module", "sklearn",
+        "--exclude-module", "lxml",
+        "--exclude-module", "openpyxl",
+        "--exclude-module", "moviepy",
+        "--exclude-module", "imageio",
         str(ROOT / "desktop_app.py"),
     ]
     print("Compilando NoFlash.exe...")

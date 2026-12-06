@@ -457,6 +457,27 @@ def main() -> None:
     # Aplicar barra oscura + ícono Hextech apenas aparezca la ventana
     threading.Thread(target=_apply_native_windows_theme, daemon=True).start()
 
+    # Hotkey global F8 para mostrar/ocultar el Mini-HUD flotante en cualquier momento (100% Win32 estándar)
+    def _hotkey_loop() -> None:
+        try:
+            from ctypes import wintypes
+            user32 = ctypes.windll.user32
+            VK_F8 = 0x77
+            WM_HOTKEY = 0x0312
+            if not user32.RegisterHotKey(None, 1, 0, VK_F8):
+                return
+            msg = wintypes.MSG()
+            while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) != 0:
+                if msg.message == WM_HOTKEY and msg.wParam == 1:
+                    try:
+                        api.toggle_overlay()
+                    except Exception:
+                        pass
+        except Exception:
+            pass
+
+    threading.Thread(target=_hotkey_loop, daemon=True).start()
+
     # Persistir localStorage/cookies (nick, cuentas guardadas, récords, idioma, recordatorios)
     storage_dir = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "NoFlash" / "webview_data"
     storage_dir.mkdir(parents=True, exist_ok=True)

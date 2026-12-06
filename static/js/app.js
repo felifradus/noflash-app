@@ -430,8 +430,26 @@ class DraftAnalyzer {
     setTimeout(() => toast.remove(), 4200);
   }
 
-  /* ── Load champion list from backend ── */
+  /* ── Load champion list from backend + silent cloud warmup & update check ── */
   async loadChampionList() {
+    // Despertar silenciosamente Render en segundo plano para evitar cold-start al analizar
+    fetch('/api/cloud-warmup').catch(() => {});
+    // Chequear si hay una nueva Release en GitHub (no bloqueante)
+    fetch('/api/version')
+      .then(r => (r.ok ? r.json() : null))
+      .then(v => {
+        if (v && v.update_available) {
+          const pill = document.getElementById('btn-update-pill');
+          const txt = document.getElementById('update-pill-text');
+          if (pill) {
+            pill.href = v.download_url || pill.href;
+            if (txt) txt.textContent = `v${v.latest}`;
+            pill.style.display = 'inline-flex';
+          }
+        }
+      })
+      .catch(() => {});
+
     try {
       const res = await fetch('/api/champions');
       if (res.ok) {

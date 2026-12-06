@@ -164,6 +164,70 @@ async def get_regions() -> dict[str, Any]:
     return {"regions": regions}
 
 
+APP_VERSION = "0.2.0"
+_VERSION_CACHE: dict[str, Any] = {"ts": 0.0, "data": None}
+
+
+def _ver_tuple(v: str) -> tuple[int, ...]:
+    nums = []
+    for part in str(v or "").lstrip("vV").split("-")[0].split("."):
+        try:
+            nums.append(int(part))
+        except ValueError:
+            nums.append(0)
+    return tuple(nums or [0])
+
+
+@app.get("/api/version")
+async def check_app_version() -> dict[str, Any]:
+    """Chequea si existe una versión más nueva de NoFlash en GitHub Releases (cache 6h)."""
+    import time as _time
+
+    now = _time.time()
+    if _VERSION_CACHE["data"] and (now - _VERSION_CACHE["ts"]) < 21600:
+        return _VERSION_CACHE["data"]
+
+    result = {
+        "current": APP_VERSION,
+        "latest": APP_VERSION,
+        "update_available": False,
+        "download_url": "https://github.com/felifradus/noflash-app/releases/latest",
+    }
+    try:
+        async with httpx.AsyncClient(timeout=3.5) as client:
+            resp = await client.get(
+                "https://api.github.com/repos/felifradus/noflash-app/releases/latest",
+                headers={"Accept": "application/vnd.github+json"},
+            )
+            if resp.status_code == 200:
+                rel = resp.json()
+                tag = str(rel.get("tag_name") or "").strip()
+                if tag:
+                    result["latest"] = tag.lstrip("vV")
+                    result["download_url"] = rel.get("html_url") or result["download_url"]
+                    result["update_available"] = _ver_tuple(tag) > _ver_tuple(APP_VERSION)
+    except Exception:
+        pass
+
+    _VERSION_CACHE["ts"] = now
+    _VERSION_CACHE["data"] = result
+    return result
+
+
+@app.get("/api/cloud-warmup")
+async def cloud_warmup() -> dict[str, Any]:
+    """Despierta silenciosamente el backend de Render al abrir NoFlash para evitar cold starts."""
+    cloud_url = _get_cloud_url()
+    if not cloud_url:
+        return {"warmed": False, "mode": "local_or_cloud"}
+    try:
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            resp = await client.get(f"{cloud_url}/api/regions")
+            return {"warmed": resp.status_code == 200, "status": resp.status_code}
+    except Exception:
+        return {"warmed": False}
+
+
 _ENERGY_CHAMPS = {"akali", "kennen", "leesin", "shen", "zed", "ambessa"}
 _MANALESS_CHAMPS = {
     "aatrox", "belveth", "briar", "drmundo", "garen", "gnar", "katarina",

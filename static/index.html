@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
   <!-- App CSS -->
-  <link rel="stylesheet" href="/static/css/style.css?v=38">
+  <link rel="stylesheet" href="/static/css/style.css?v=39">
 </head>
 <body>
 
@@ -32,6 +32,9 @@
     </div>
 
     <div class="titlebar-right">
+      <a class="tb-update-pill" id="btn-update-pill" href="https://github.com/felifradus/noflash-app/releases/latest" target="_blank" rel="noopener" style="display:none;" title="Download new version of NoFlash">
+        <i class="fa-solid fa-sparkles"></i> <span id="update-pill-text">Update</span>
+      </a>
       <button class="btn-otra-cuenta tb-compact-btn" id="btn-header-switch" title="Switch account (e.g. Main while playing Smurf)">
         <i class="fa-solid fa-repeat"></i>
         <span data-i18n="btn_other_account">Switch account</span>
@@ -53,8 +56,8 @@
       <button class="tb-util-btn" id="btn-reload-app" onclick="window.location.reload()" title="Reload UI">
         <i class="fa-solid fa-rotate-right"></i>
       </button>
-      <button class="tb-util-btn tb-hud-btn" id="btn-hud-overlay" style="display:none;" title="Floating In-Game Flash HUD over LoL (requires Borderless mode)">
-        <i class="fa-solid fa-bolt"></i><span>HUD</span>
+      <button class="tb-util-btn tb-hud-btn" id="btn-hud-overlay" style="display:none;" title="Floating In-Game Flash HUD over LoL (Hotkey: F8 · requires Borderless mode)">
+        <i class="fa-solid fa-bolt"></i><span>HUD · F8</span>
       </button>
       <button class="tb-util-btn" id="btn-auto-lol" style="display:none;" title="Auto-open NoFlash when LoL starts">
         <i class="fa-solid fa-rocket"></i>
@@ -933,6 +936,6 @@
   <script src="/static/js/voice.js?v=34"></script>
   <script src="/static/js/riftdle.js?v=32"></script>
   <script src="/static/js/dodge_arena.js?v=4"></script>
-  <script src="/static/js/app.js?v=39"></script>
+  <script src="/static/js/app.js?v=40"></script>
 </body>
 </html>
